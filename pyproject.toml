@@ -1,0 +1,55 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "lobpy"
+version = "1.1.0"
+description = "Python research layer for the lob C++ order book engine: backtester, features and models."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Max Sloam" }]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.4", "lightgbm>=4.3"]
+notebook = ["jupyter>=1.0", "matplotlib>=3.8"]
+dashboard = ["streamlit>=1.39", "scikit-learn>=1.4", "lightgbm>=4.3"]
+dev = ["pytest>=8.0", "scikit-learn>=1.4", "lightgbm>=4.3", "streamlit>=1.39"]
+
+[tool.scikit-build]
+minimum-version = "0.10"
+cmake.version = ">=3.25"
+cmake.build-type = "Release"
+wheel.packages = ["python/lobpy"]
+
+# pip builds only the library and the extension module, not the tests, tools or benchmarks.
+[tool.scikit-build.cmake.define]
+LOB_BUILD_PYTHON = "ON"
+LOB_BUILD_TESTS = "OFF"
+LOB_BUILD_TOOLS = "OFF"
+LOB_BUILD_BENCHMARKS = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["python", "scripts", "dashboard"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ANN001", "ANN201", "ANN202", "ANN204"]
+
+# Type hints are required in the library; tests and scripts are exempt.
+[tool.ruff.lint.per-file-ignores]
+"python/tests/*" = ["ANN"]
+"scripts/*" = ["ANN"]
+"dashboard/*" = ["ANN"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["lobpy"]
